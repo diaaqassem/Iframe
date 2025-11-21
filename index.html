@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+            --warning: #ffcc00;
+            --danger: #dc3545;
+            --gray: #6c757d;
+            --bg-color: #000000;
+            --card-bg: #000000;
+            --border: #3a4055;
+            --btn-active: #2a2f45;
+            --text-color: #e9ecef;
+            --input-bg: #2d3246;
+            --hover-color: #343a46;
+            --glow-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        .stopwatch-container {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 12px 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 160px;
+        }
+
+        .stopwatch-title {
+            font-size: 0.8rem;
+            margin-bottom: 6px;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .stopwatch-display {
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .stopwatch-controls {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .stopwatch-btn {
+            flex: 1;
+            padding: 5px 8px;
+            border: none;
+            border-radius: 4px;
+            background: var(--primary);
+            color: white;
+            font-size: 0.7rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .stopwatch-btn:hover {
+            background: var(--secondary);
+        }
+
+        .stopwatch-btn:active {
+            background: var(--btn-active);
+            transform: scale(0.95);
+        }
+
+        .stopwatch-btn.stop {
+            background: var(--danger);
+        }
+
+        .stopwatch-btn.reset {
+            background: var(--gray);
+        }
+
+        header {
+            text-align: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: var(--text-color);
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: var(--gray);
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .global-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+        }
+
+        .btn:active {
+            background: var(--btn-active);
+            transform: scale(0.95);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .tab-system {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-header {
+            padding: 0 15px;
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            background: black;
+        }
+
+        .tab {
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8rem;
+            min-height: 35px;
+        }
+
+        .tab.active {
+            background: white;
+            color: var(--primary);
+        }
+
+        .tab-close {
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 50%;
+            font-size: 0.8rem;
+        }
+
+        .tab-close:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content {
+            padding: 15px;
+            min-height: 200px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        .tab-pane {
+            display: none;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 
+                0 2px 8px rgba(0, 0, 0, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.05),
+                0 0 15px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .service-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 4px 12px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.1),
+                0 0 25px rgba(255, 255, 255, 0.15);
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 10px;
+            box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.05);
+            pointer-events: none;
+        }
+
+        .card-header {
+            color: white;
+            padding: 8px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 40px;
+        }
+
+        .card-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-title-input {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            width: 100px;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .card-title-input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .color-picker {
+            width: 18px;
+            height: 18px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        .color-picker::-webkit-color-swatch {
+            border-radius: 3px;
+            border: 1px solid white;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-size: 0.7rem;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .icon-btn:active {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(0.9);
+        }
+
+        .credentials-section {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .input-group {
+            margin-bottom: 8px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 500;
+            color: var(--text-color);
+            font-size: 0.75rem;
+        }
+
+        .input-with-copy {
+            display: flex;
+            gap: 6px;
+        }
+
+        .input-with-copy input {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            background: var(--input-bg);
+            font-size: 0.75rem;
+            color: var(--text-color);
+        }
+
+        .input-with-copy input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(76, 201, 240, 0.2);
+        }
+
+        .copy-btn {
+            background: var(--gray);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            width: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            font-size: 0.7rem;
+        }
+
+        .copy-btn:hover {
+            background: #5a6268;
+        }
+
+        .copy-btn:active {
+            background: var(--btn-active);
+            transform: scale(0.9);
+        }
+
+        .url-section {
+            padding: 12px;
+        }
+
+        .url-input-group {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .url-input-group input {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            background: var(--input-bg);
+            color: var(--text-color);
+        }
+
+        .url-input-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.7rem;
+        }
+
+        .action-btn:hover {
+            background: var(--secondary);
+        }
+
+        .action-btn:active {
+            background: var(--btn-active);
+            transform: scale(0.95);
+        }
+
+        .action-btn.success {
+            background: var(--success);
+        }
+
+        .website-info {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .quick-action-btn {
+            padding: 8px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .quick-action-btn:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .quick-action-btn:active {
+            background: var(--btn-active);
+            transform: scale(0.95);
+        }
+
+        .quick-action-btn h3 {
+            margin-bottom: 4px;
+            color: var(--text-color);
+            font-size: 0.8rem;
+        }
+
+        .quick-action-btn p {
+            color: var(--gray);
+            font-size: 0.65rem;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        .status-success {
+            background: rgba(75, 181, 67, 0.2);
+            color: #4bb543;
+            border: 1px solid rgba(75, 181, 67, 0.3);
+        }
+
+        .status-warning {
+            background: rgba(255, 204, 0, 0.2);
+            color: #ffcc00;
+            border: 1px solid rgba(255, 204, 0, 0.3);
+        }
+
+        .status-danger {
+            background: rgba(220, 53, 69, 0.2);
+            color: #dc3545;
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        .credentials-display {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            border: 1px solid var(--border);
+        }
+
+        .credentials-display h4 {
+            display: none !important;
+            margin-bottom: 8px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+        }
+
+        .credentials-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 6px;
+            align-items: center;
+        }
+
+        .credential-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+        }
+
+        .credential-item strong {
+            color: white;
+            min-width: 70px;
+        }
+
+        .credential-value {
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .copy-inline {
+            background: var(--gray);
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 2px 5px;
+            font-size: 0.65rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            margin-left: 5px;
+        }
+
+        .copy-inline:hover {
+            background: #5a6268;
+        }
+
+        .copy-inline:active {
+            background: var(--btn-active);
+            transform: scale(0.9);
+        }
+
+        .icon { 
+            font-size: 0.8rem; 
+            font-weight: bold;
+        }
+        .icon-copy::before { content: "C"; }
+        .icon-tab::before { content: "T"; }
+        .icon-external::before { content: "E"; }
+        .icon-close::before { content: "X"; }
+        .icon-save::before { content: "S"; }
+        .icon-load::before { content: "L"; }
+        .icon-reset::before { content: "R"; }
+        .icon-json::before { content: "J"; }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .url-input-group {
+                flex-direction: column;
+            }
+            
+            .tab-header {
+                padding: 0 10px;
+            }
+            
+            .tab {
+                padding: 6px 10px;
+            }
+            
+            .stopwatch-container {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 15px;
+            }
+
+            .credentials-row {
+                flex-direction: column;
+                gap: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stopwatch-container">
+        <div class="stopwatch-title">STOPWATCH</div>
+        <div class="stopwatch-display" id="stopwatchDisplay">00:00:00</div>
+        <div class="stopwatch-controls">
+            <button class="stopwatch-btn" id="startStopwatch">Start</button>
+            <button class="stopwatch-btn stop" id="stopStopwatch">Stop</button>
+            <button class="stopwatch-btn reset" id="resetStopwatch">Reset</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <!-- <h1>Monitoring Dashboard</h1>
+            <p class="subtitle">Professional Solution - Tab System & External Windows</p> -->
+            
+            <div class="global-controls">
+                <button class="btn" onclick="saveAllData()">
+                    <span class="icon icon-save"></span> Save All
+                </button>
+                <button class="btn" onclick="loadAllData()">
+                    <span class="icon icon-load"></span> Load All
+                </button>
+                <button class="btn" onclick="loadFromJSON()">
+                    <span class="icon icon-json"></span> Load JSON
+                </button>
+                <button class="btn btn-danger" onclick="resetAllData()">
+                    <span class="icon icon-reset"></span> Reset All
+                </button>
+            </div>
+        </header>
+
+        <div class="tab-system">
+            <div class="tab-header" id="tabHeader">
+                <button class="tab active" onclick="switchTab(0)">
+                    <span>Dashboard</span>
+                </button>
+            </div>
+            <div class="tab-content">
+                <div class="tab-pane active" id="tab0">
+                    <div class="website-info">
+                        <!-- <h2>Dashboard Overview</h2>
+                        <p>Manage multiple services with custom names and colors for easy Monitoring.</p>
+                        <p>Use "Load JSON" to import data from a JSON file, or manually edit the cards below.</p> -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid" id="dashboardGrid">
+        </div>
+    </div>
+
+    <input type="file" id="jsonFileInput" accept=".json" style="display: none;" onchange="handleJSONFileSelect(event)">
+
+    <script>
+        let services = [];
+        let tabs = [
+            { id: 0, title: 'Dashboard', serviceId: null, color: '#4361ee' }
+        ];
+        let activeTab = 0;
+        let stopwatchInterval;
+        let stopwatchTime = 0;
+        let stopwatchRunning = false;
+
+        const dashboardGrid = document.getElementById('dashboardGrid');
+        const tabHeader = document.getElementById('tabHeader');
+        const stopwatchDisplay = document.getElementById('stopwatchDisplay');
+        const startStopwatchBtn = document.getElementById('startStopwatch');
+        const stopStopwatchBtn = document.getElementById('stopStopwatch');
+        const resetStopwatchBtn = document.getElementById('resetStopwatch');
+        const jsonFileInput = document.getElementById('jsonFileInput');
+
+        function initializeDashboard() {
+            dashboardGrid.innerHTML = '';
+            
+            if (services.length === 0) {
+                services = Array.from({ length: 5 }, (_, i) => ({
+                    id: i + 1,
+                    name: `Service ${i + 1}`,
+                    color: getDefaultColor(i),
+                    username: '',
+                    password: '',
+                    url: '',
+                    status: 'pending'
+                }));
+            }
+            
+            services.forEach(service => {
+                const card = createServiceCard(service);
+                dashboardGrid.appendChild(card);
+            });
+            
+            updateTabSystem();
+            initializeStopwatch();
+        }
+
+        function createServiceCard(service) {
+            const card = document.createElement('div');
+            card.className = 'service-card';
+            card.innerHTML = `
+                <div class="card-header" style="background-color: ${service.color};">
+                    <div class="card-title">
+                        <input type="text" 
+                               class="card-title-input" 
+                               value="${service.name}"
+                               onchange="updateServiceName(${service.id}, this.value)">
+                        <input type="color" 
+                               class="color-picker" 
+                               value="${service.color}"
+                               onchange="updateServiceColor(${service.id}, this.value)">
+                        <span class="status status-${service.status}" id="status${service.id}">${service.status}</span>
+                    </div>
+                    <div class="card-actions">
+                        <button class="icon-btn" onclick="copyCredentials(${service.id})" title="Copy Credentials">
+                            <span class="icon icon-copy"></span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="credentials-section">
+                    <div class="input-group">
+                        <label>Username</label>
+                        <div class="input-with-copy">
+                            <input type="text" 
+                                   id="username${service.id}" 
+                                   placeholder="Enter username"
+                                   value="${service.username}"
+                                   onchange="updateServiceData(${service.id})">
+                            <button class="copy-btn" onclick="copyText('username${service.id}')">
+                                <span class="icon icon-copy"></span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Password</label>
+                        <div class="input-with-copy">
+                            <input type="password" 
+                                   id="password${service.id}" 
+                                   placeholder="Enter password"
+                                   value="${service.password}"
+                                   onchange="updateServiceData(${service.id})">
+                            <button class="copy-btn" onclick="copyText('password${service.id}')">
+                                <span class="icon icon-copy"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="url-section">
+                    <div class="url-input-group">
+                        <input type="text" 
+                               id="url${service.id}" 
+                               placeholder="https://example.com"
+                               value="${service.url}"
+                               onchange="updateServiceData(${service.id})">
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="openInTab(${service.id})">
+                            <span class="icon icon-tab"></span> Open in Tab
+                        </button>
+                        <button class="action-btn success" onclick="openExternalWindow(${service.id})">
+                            <span class="icon icon-external"></span> External Window
+                        </button>
+                    </div>
+                </div>
+            `;
+            return card;
+        }
+
+        function getDefaultColor(index) {
+            const colors = [
+                '#4361ee', '#3a0ca3', '#4cc9f0', '#4bb543', '#ffcc00',
+                '#dc3545', '#6c757d', '#9d4edd', '#f72585', '#7209b7'
+            ];
+            return colors[index % colors.length];
+        }
+
+        function loadFromJSON() {
+            jsonFileInput.click();
+        }
+
+        function handleJSONFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const jsonData = JSON.parse(e.target.result);
+                    applyJSONData(jsonData);
+                    showNotification('JSON data loaded successfully!');
+                } catch (error) {
+                    showNotification('Error parsing JSON file: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function applyJSONData(jsonData) {
+            if (!Array.isArray(jsonData)) {
+                showNotification('JSON data must be an array', 'error');
+                return;
+            }
+            
+            services = jsonData.map((jsonService, index) => ({
+                id: index + 1,
+                name: jsonService.name || `Service ${index + 1}`,
+                color: jsonService.color || getDefaultColor(index),
+                username: jsonService.username || '',
+                password: jsonService.password || '',
+                url: jsonService.url || '',
+                status: jsonService.url ? 'ready' : 'pending'
+            }));
+
+            initializeDashboard();
+        }
+
+        function updateServiceUI(service) {
+            const usernameInput = document.getElementById(`username${service.id}`);
+            const passwordInput = document.getElementById(`password${service.id}`);
+            const urlInput = document.getElementById(`url${service.id}`);
+            
+            if (usernameInput) usernameInput.value = service.username;
+            if (passwordInput) passwordInput.value = service.password;
+            if (urlInput) urlInput.value = service.url;
+            
+            const cardTitleInput = document.querySelector(`.service-card:nth-child(${service.id}) .card-title-input`);
+            if (cardTitleInput) {
+                cardTitleInput.value = service.name;
+            }
+            
+            const colorPicker = document.querySelector(`.service-card:nth-child(${service.id}) .color-picker`);
+            if (colorPicker) {
+                colorPicker.value = service.color;
+            }
+            
+            const cardHeader = document.querySelector(`.service-card:nth-child(${service.id}) .card-header`);
+            if (cardHeader) {
+                cardHeader.style.backgroundColor = service.color;
+            }
+            
+            updateServiceStatus(service.id);
+        }
+
+        function updateServiceName(serviceId, newName) {
+            const service = services.find(s => s.id === serviceId);
+            if (service) {
+                service.name = newName;
+                saveToLocalStorage();
+                
+                const tabIndex = tabs.findIndex(tab => tab.serviceId === serviceId);
+                if (tabIndex > 0) {
+                    tabs[tabIndex].title = newName;
+                    updateTabSystem();
+                }
+            }
+        }
+
+        function updateServiceColor(serviceId, newColor) {
+            const service = services.find(s => s.id === serviceId);
+            if (service) {
+                service.color = newColor;
+                saveToLocalStorage();
+                
+                const cardHeader = document.querySelector(`.service-card:nth-child(${serviceId}) .card-header`);
+                if (cardHeader) {
+                    cardHeader.style.backgroundColor = newColor;
+                }
+                
+                const tabIndex = tabs.findIndex(tab => tab.serviceId === serviceId);
+                if (tabIndex > 0) {
+                    tabs[tabIndex].color = newColor;
+                    updateTabSystem();
+                }
+            }
+        }
+
+        function openInTab(serviceId) {
+            const service = services.find(s => s.id === serviceId);
+            if (!service || !service.url) {
+                alert('Please enter a valid URL first');
+                return;
+            }
+
+            const tabId = tabs.length;
+            const tab = {
+                id: tabId,
+                title: service.name,
+                serviceId: serviceId,
+                color: service.color
+            };
+            
+            tabs.push(tab);
+            updateTabSystem();
+            switchTab(tabId);
+            
+            showNotification(`Opened ${service.name} in new tab`);
+        }
+
+        function updateTabSystem() {
+            tabHeader.innerHTML = '';
+            tabs.forEach((tab, index) => {
+                const tabElement = document.createElement('button');
+                tabElement.className = `tab ${index === activeTab ? 'active' : ''}`;
+                tabElement.onclick = () => switchTab(index);
+                tabElement.style.backgroundColor = index === activeTab ? 'white' : tab.color;
+                tabElement.style.color = index === activeTab ? tab.color : 'white';
+                
+                tabElement.innerHTML = `
+                    <span>${tab.title}</span>
+                    ${index > 0 ? `<button class="tab-close" onclick="closeTab(${index})"><span class="icon icon-close"></span></button>` : ''}
+                `;
+                
+                tabHeader.appendChild(tabElement);
+            });
+
+            const tabContent = document.querySelector('.tab-content');
+            tabContent.innerHTML = '';
+            
+            tabs.forEach((tab, index) => {
+                const pane = document.createElement('div');
+                pane.className = `tab-pane ${index === activeTab ? 'active' : ''}`;
+                pane.id = `tab${index}`;
+                
+                if (index === 0) {
+                    pane.innerHTML = `
+                        <div class="website-info">
+                               </div>
+                    `;
+                } else {
+                    const service = services.find(s => s.id === tab.serviceId);
+                    if (service) {
+                        pane.innerHTML = createTabContent(service);
+                    }
+                }
+                
+                tabContent.appendChild(pane);
+            });
+        }
+
+        function createTabContent(service) {
+            return `
+                <div class="website-info">
+                    <div class="credentials-display">
+                        <h4><span class="icon icon-copy"></span> Credentials</h4>
+                        <div class="credentials-row">
+                            <div class="credential-item">
+                                <strong>Username:</strong>
+                                <div class="credential-value">
+                                    ${service.username || 'Not set'}
+                                    <button class="copy-inline" onclick="copyTextValue('${service.username}')">Copy</button>
+                                </div>
+                            </div>
+                            <div class="credential-item">
+                                <strong>Password:</strong>
+                                <div class="credential-value">
+                                    ${service.password ? '••••••••' : 'Not set'}
+                                    <button class="copy-inline" onclick="copyTextValue('${service.password}')">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <div class="quick-action-btn" onclick="openExternalWindow(${service.id})">
+                            <h3>Open Website</h3>
+                            <p>Open in external window</p>
+                        </div>
+                        <div class="quick-action-btn" onclick="copyCredentials(${service.id})">
+                            <h3>Copy Credentials</h3>
+                            <p>Username & password</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function switchTab(tabIndex) {
+            activeTab = tabIndex;
+            updateTabSystem();
+        }
+
+        function closeTab(tabIndex) {
+            if (tabIndex === 0) return;
+            
+            tabs.splice(tabIndex, 1);
+            if (activeTab >= tabIndex) {
+                activeTab = Math.max(0, activeTab - 1);
+            }
+            updateTabSystem();
+        }
+
+        function openExternalWindow(serviceId) {
+            const service = services.find(s => s.id === serviceId);
+            if (!service || !service.url) {
+                alert('Please enter a valid URL first');
+                return;
+            }
+
+            const width = 1200;
+            const height = 800;
+            const left = (screen.width - width) / 2;
+            const top = (screen.height - height) / 2;
+
+            const newWindow = window.open(service.url, `service${serviceId}`, 
+                `width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+
+            if (newWindow) {
+                showNotification(`Opened ${service.name} in new window`);
+            } else {
+                alert('Popup blocked! Please allow popups for this site.');
+            }
+        }
+
+        function initializeStopwatch() {
+            startStopwatchBtn.addEventListener('click', startStopwatch);
+            stopStopwatchBtn.addEventListener('click', stopStopwatch);
+            resetStopwatchBtn.addEventListener('click', resetStopwatch);
+            
+            updateStopwatchDisplay();
+        }
+
+        function startStopwatch() {
+            if (!stopwatchRunning) {
+                stopwatchRunning = true;
+                stopwatchInterval = setInterval(() => {
+                    stopwatchTime += 1;
+                    updateStopwatchDisplay();
+                }, 1000);
+            }
+        }
+
+        function stopStopwatch() {
+            if (stopwatchRunning) {
+                stopwatchRunning = false;
+                clearInterval(stopwatchInterval);
+            }
+        }
+
+        function resetStopwatch() {
+            stopStopwatch();
+            stopwatchTime = 0;
+            updateStopwatchDisplay();
+        }
+
+        function updateStopwatchDisplay() {
+            const hours = Math.floor(stopwatchTime / 3600);
+            const minutes = Math.floor((stopwatchTime % 3600) / 60);
+            const seconds = stopwatchTime % 60;
+            
+            stopwatchDisplay.textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateServiceData(serviceId) {
+            const service = services.find(s => s.id === serviceId);
+            if (service) {
+                service.username = document.getElementById(`username${serviceId}`).value;
+                service.password = document.getElementById(`password${serviceId}`).value;
+                service.url = document.getElementById(`url${serviceId}`).value;
+                updateServiceStatus(serviceId);
+                saveToLocalStorage();
+            }
+        }
+
+        function updateServiceStatus(serviceId) {
+            const service = services.find(s => s.id === serviceId);
+            const statusElement = document.getElementById(`status${serviceId}`);
+            
+            if (!service.url) {
+                service.status = 'pending';
+                statusElement.className = 'status status-warning';
+                statusElement.textContent = 'pending';
+            } else if (service.url.startsWith('http')) {
+                service.status = 'ready';
+                statusElement.className = 'status status-success';
+                statusElement.textContent = 'ready';
+            } else {
+                service.status = 'invalid';
+                statusElement.className = 'status status-danger';
+                statusElement.textContent = 'invalid';
+            }
+        }
+
+        function copyText(elementId) {
+            const element = document.getElementById(elementId);
+            element.select();
+            try {
+                navigator.clipboard.writeText(element.value);
+                showNotification('Copied to clipboard!');
+            } catch (err) {
+                document.execCommand('copy');
+                showNotification('Copied to clipboard!');
+            }
+        }
+
+        function copyTextValue(text) {
+            if (!text) {
+                showNotification('No text to copy');
+                return;
+            }
+            
+            try {
+                navigator.clipboard.writeText(text);
+                showNotification('Copied to clipboard!');
+            } catch (err) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification('Copied to clipboard!');
+            }
+        }
+
+        function copyCredentials(serviceId) {
+            const service = services.find(s => s.id === serviceId);
+            const text = `Username: ${service.username}\nPassword: ${service.password}\nURL: ${service.url}`;
+            
+            try {
+                navigator.clipboard.writeText(text);
+                showNotification('Credentials copied!');
+            } catch (err) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showNotification('Credentials copied!');
+            }
+        }
+
+        function saveAllData() {
+            services.forEach(service => {
+                updateServiceData(service.id);
+            });
+            saveToLocalStorage();
+            showNotification('All data saved successfully!');
+        }
+
+        function loadAllData() {
+            const savedData = localStorage.getItem('multiUrlDashboard');
+            if (savedData) {
+                try {
+                    const parsedData = JSON.parse(savedData);
+                    
+                    if (Array.isArray(parsedData) && parsedData.length > 0) {
+                        services = parsedData.map((savedService, index) => {
+                            const hasUrl = savedService.url && savedService.url.trim() !== '';
+                            return {
+                                id: savedService.id || index + 1,
+                                name: savedService.name || `Service ${index + 1}`,
+                                color: savedService.color || getDefaultColor(index),
+                                username: savedService.username || '',
+                                password: savedService.password || '',
+                                url: savedService.url || '',
+                                status: hasUrl ? 'ready' : 'pending'
+                            };
+                        });
+                        
+                        initializeDashboard();
+                        showNotification('All data loaded successfully!');
+                    } else {
+                        showNotification('No valid data found in storage', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    showNotification('Error loading data from storage', 'error');
+                }
+            } else {
+                showNotification('No saved data found', 'warning');
+            }
+        }
+
+        function resetAllData() {
+            if (confirm('Are you sure you want to reset all data?')) {
+                services.forEach(service => {
+                    service.username = '';
+                    service.password = '';
+                    service.url = '';
+                    service.status = 'pending';
+                    service.color = getDefaultColor(service.id - 1);
+                    service.name = `Service ${service.id}`;
+                });
+                
+                initializeDashboard();
+                localStorage.removeItem('multiUrlDashboard');
+                showNotification('All data reset successfully!');
+            }
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('multiUrlDashboard', JSON.stringify(services));
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            const bgColor = type === 'error' ? 'var(--danger)' : 'var(--success)';
+            
+            notification.style.cssText = `
+                position: fixed;
+                top: 15px;
+                right: 15px;
+                background: ${bgColor};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 6px;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+                z-index: 1002;
+                font-weight: 600;
+                font-size: 0.8rem;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => {
+                document.body.removeChild(notification);
+            }, 3000);
+        }
+
+        window.addEventListener('load', function() {
+            initializeDashboard();
+            loadAllData();
+        });
+    </script>
+</body>
+</html>
